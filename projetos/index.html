@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Estúdio de Criação – Projetos</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #FAF9F6; color: #111; font: 16px/1.5 Arial, sans-serif; }
+  .c { text-align: center; padding: 24px; max-width: 440px; }
+  .sp { width: 34px; height: 34px; border: 3px solid #ddd; border-top-color: #111; border-radius: 50%; animation: g 1s linear infinite; margin: 0 auto 14px; }
+  @keyframes g { to { transform: rotate(360deg); } }
+  .c p { margin: 0 0 10px; }
+  .c a { color: #111; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="c" id="c"><div class="sp"></div><p>Carregando o sistema de projetos…</p></div>
+<script>
+/*
+ * Página de entrada do Sistema de projetos do Estúdio de Criação.
+ * Busca o app no Google Apps Script SEM usar a conta Google de quem abre,
+ * então funciona com qualquer número de contas logadas (ou nenhuma).
+ */
+(function () {
+  var ID = 'AKfycbxp0-FJ4NBaFT-3_MHr3HHywUGi89xU2E9qushnavOo3Xvjb4VoURXcTb_CwbJ8E8U1';
+  var EXEC = 'https://script.google.com/macros/s/' + ID + '/exec';
+
+  fetch(EXEC + '?api=pagina', { credentials: 'omit', redirect: 'follow' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (res) { abrir(res.html, res.titulo); })
+    .catch(function () {
+      erro('Não foi possível carregar o sistema agora. Confira a internet e tente de novo em alguns instantes.', EXEC);
+    });
+
+  function abrir(html, titulo) {
+    var extra = '<script>(' + SHIM.toString() + ')(' + JSON.stringify(EXEC) + ');<\/script>';
+    if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, function (m) { return m + extra; });
+    else html = extra + html;
+    document.open();
+    document.write(html);
+    document.close();
+    if (titulo) document.title = titulo;
+  }
+
+  function erro(msg, link) {
+    document.getElementById('c').innerHTML = '<p>' + msg + '</p>' +
+      (link ? '<p><a href="' + link + '">Tentar pelo endereço alternativo</a></p>' : '');
+  }
+
+  // Substitui o google.script.run do app: as mesmas chamadas, feitas por fetch, sem login
+  function SHIM(EXEC) {
+    function chamada(ok, falha) {
+      return new Proxy({}, {
+        get: function (_, nome) {
+          if (nome === 'withSuccessHandler') return function (f) { return chamada(f, falha); };
+          if (nome === 'withFailureHandler') return function (f) { return chamada(ok, f); };
+          if (nome === 'withUserObject') return function () { return chamada(ok, falha); };
+          return function () {
+            var args = Array.prototype.slice.call(arguments);
+            fetch(EXEC, {
+              method: 'POST', credentials: 'omit', redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ fn: String(nome), args: args })
+            })
+              .then(function (r) { return r.json(); })
+              .then(function (res) {
+                if (res && res.ok) { if (ok) ok(res.valor); }
+                else if (falha) falha(new Error((res && res.erro) || 'Erro no servidor.'));
+              })
+              .catch(function () { if (falha) falha(new Error('Sem conexão com o servidor. Tente de novo.')); });
+          };
+        }
+      });
+    }
+    window.google = { script: { get run() { return chamada(null, null); } } };
+  }
+})();
+</script>
+</body>
+</html>
