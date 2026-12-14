@@ -88,3 +88,11 @@
               .catch(function () { if (falha) falha(new Error('Sem conexão com o servidor. Tente de novo.')); });
           };
         }
+      });
+    }
+    window.google = { script: { get run() { return chamada(null, null); } } };
+  }
+})();
+</script>
+</body>
+</html>
