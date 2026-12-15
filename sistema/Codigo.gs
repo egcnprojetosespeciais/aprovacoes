@@ -16,7 +16,7 @@
  */
 
 // Nomes das abas
-const VERSAO_SISTEMA = '95'; // preenchida ao montar o arquivo único
+const VERSAO_SISTEMA = '96'; // preenchida ao montar o arquivo único
 const ABA_PROJETOS = 'Projetos';
 const ABA_RESPOSTAS = 'Respostas';
 const ABA_COMO_USAR = 'Como usar';
@@ -4357,6 +4357,15 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
 @media (min-width: 820px) { .ed-pilha > * { grid-column: 2; } }
 .ed-pilha > .ed-rot, .ed-pilha > div:first-child > .ed-rot { margin-bottom: 4px; }
 .peca-cab.ed-pilha { gap: 12px 40px; }
+.ed-aviso .ed-rot { color: var(--ajuste); }
+/* Site: guia e avaliação final no mesmo estilo do resto */
+.site-guia { background: none; border: 0; padding: 0; margin: 0 0 28px; color: var(--tinta); font-size: 14px; }
+.site-guia .passos { margin: 0; }
+.dec-final { max-width: 820px; margin: 28px auto 0; border: 0; border-top: 1px solid var(--linha); background: none; padding: 20px 0 0; }
+.dec-final .dec-rot { font-size: inherit; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--tinta); }
+.site-final-dica { font-size: 13.5px; }
+.site h1.site-tit { text-transform: none; } /* o título da matéria fica como no site, sem caixa-alta */
+.ed-aviso p { margin: 0; font-size: 14px; line-height: 1.5; max-width: 46ch; }
 .ed-datas { display: flex; flex-wrap: wrap; gap: 14px 40px; }
 .topo .prazo { display: grid; border: 0; padding: 0; }
 .ed-dt { display: grid; gap: 6px; }
@@ -4391,7 +4400,7 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
 .ig, .yt { border-color: var(--linha); }
 .btn-video { font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
 /* Fim e envio */
-.fim-envio { max-width: none; margin: 48px 0 0; border: 0; border-top: 1px solid var(--linha); padding: 48px 0 0; gap: 18px; }
+.fim-envio { max-width: none; margin: 0; border: 0; padding: 48px 0 0; gap: 18px; }
 @media (min-width: 820px) { .fim-envio { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); column-gap: 40px; } .fim-envio > * { grid-column: 2; } }
 .fim-envio h2 { font-family: var(--disp); font-weight: 500; text-transform: uppercase; font-size: clamp(24px, 4.8vw, 38px); line-height: .92; letter-spacing: -.035em; }
 .fim-prog, .fim-nota { font-size: 14px; max-width: 46ch; }
@@ -4824,8 +4833,8 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
     var S = p.site, R0 = REVISTAS[P.revista] || REVISTAS.vogue, it = S.item;
     var textos = [S.titulo, S.linhaFina, S.capa && S.capa.legenda];
     S.blocos.forEach(function (b) { textos.push(b.tipo === 'img' ? b.legenda : b.inter, b.tipo === 'img' ? '' : b.texto); });
-    var h = cabecalhoPeca(p, '<div class="site-guia"><b>Como avaliar a matéria</b>' +
-      '<ol><li>Leia a matéria inteira, como vai aparecer no site.</li>' +
+    var h = cabecalhoPeca(p, '<div class="ed-grade ed-pilha site-guia"><div class="ed-rot">Como avaliar a matéria</div>' +
+      '<ol class="passos"><li>Leia a matéria inteira, como vai aparecer no site.</li>' +
       '<li>Quer mudar algo? <b>Toque na frase</b> (ou selecione as palavras) e escreva o que mudar.</li>' +
       '<li>No fim da matéria, aprove ou confirme os ajustes.</li></ol></div>');
     h += '<div class="site-wrap"><div class="site site-' + esc(P.revista || 'generica') + '">';
@@ -4846,7 +4855,7 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
     if (S.docUrl) h += '<div class="site-doc"><span>Você pode acessar o arquivo em Docs por aqui:</span><a href="' + esc(S.docUrl) + '" target="_blank" rel="noopener">📄 Abrir o texto no Google Docs</a></div>';
     h += '<div class="site-prox">Próxima ›</div></article></div></div>';
     if (it) {
-      h += '<div class="dec-site dec-final" id="it-' + esc(it.chave) + '"><div class="dec-rot">Sua avaliação da matéria' + selos(it) + '</div>' +
+      h += '<div class="dec-site dec-final" id="it-' + esc(it.chave) + '"><div class="dec-rot"><span class="ed-rot">Sua avaliação da matéria</span>' + selos(it) + '</div>' +
         '<p class="site-final-dica">Seus comentários em trechos aparecem numerados no texto e listados aqui. Pode comentar quantos trechos quiser.</p>' +
         decisao(it, p, textos.filter(Boolean)) + '</div>';
     }
@@ -4984,7 +4993,7 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
     D.pecas.forEach(function (p) {
       P = p.revista ? Object.assign({}, P0, { revista: p.revista, perfil: PERFIL_REV[p.revista] || P0.perfil, perfil2: '', perfil3: '' }) : P0;
       var corpo = p.tipo === 'stories' ? stories(p) : p.tipo === 'carrossel' || p.tipo === 'instazine' ? carrossel(p) : p.tipo === 'feed' ? feed(p) : p.tipo === 'site' ? site(p) : p.tipo === 'youtube' ? youtube(p) : p.tipo === 'tiktok' ? tiktok(p) : reels(p);
-      h += '<section class="peca' + (p.tipo === 'site' ? ' peca-site' : '') + ' fs-' + (FONTE_STORIES[P.revista] || 'typewriter') + '" data-peca="' + p.num + '">' + corpo + '</section>';
+      h += '<section class="peca peca-' + p.tipo + (p.tipo === 'site' ? ' peca-site' : '') + ' fs-' + (FONTE_STORIES[P.revista] || 'typewriter') + '" data-peca="' + p.num + '">' + corpo + '</section>';
     });
     P = P0;
     $('pecas').innerHTML = h;
@@ -5676,9 +5685,8 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
   }, 0);
   if (alteradas) {
     var aviso = document.createElement('div');
-    aviso.className = 'mudou';
-    aviso.style.borderColor = 'var(--ajuste)';
-    aviso.innerHTML = '<b>Material atualizado</b>' + alteradas + (alteradas > 1 ? ' itens foram alterados' : ' item foi alterado') + ' depois da sua última resposta. Eles estão marcados com “Alterado em…”. Avalie de novo e toque em Enviar resposta.';
+    aviso.className = 'ed-grade ed-pilha ed-aviso';
+    aviso.innerHTML = '<div class="ed-rot">Material atualizado</div><p>' + alteradas + (alteradas > 1 ? ' itens foram alterados' : ' item foi alterado') + ' depois da sua última resposta. ' + (alteradas > 1 ? 'Eles estão marcados' : 'Ele está marcado') + ' com “Alterado em…”. Avalie de novo e toque em Enviar respostas.</p>';
     $('topo').insertBefore(aviso, $('topo').querySelector('.instrucao'));
   }
 })();
