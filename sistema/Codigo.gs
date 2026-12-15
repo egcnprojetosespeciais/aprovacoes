@@ -16,7 +16,7 @@
  */
 
 // Nomes das abas
-const VERSAO_SISTEMA = '96'; // preenchida ao montar o arquivo único
+const VERSAO_SISTEMA = '97'; // preenchida ao montar o arquivo único
 const ABA_PROJETOS = 'Projetos';
 const ABA_RESPOSTAS = 'Respostas';
 const ABA_COMO_USAR = 'Como usar';
@@ -4333,11 +4333,11 @@ mark.trecho sup { font-size: .62em; font-weight: 700; background: #E0A526; color
 
 /* ============ TEMA EDITORIAL (v92) ============ */
 :root {
-  --bg: #FFFFFF; --papel: #FFFFFF; --tinta: #111111; --suave: #6E6E6E; --linha: #E4E4E4;
+  --bg: #F2F2F0; --papel: #FFFFFF; --tinta: #111111; --suave: #6E6E6E; --linha: #D6D6D3;
   --sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --disp: "Inter Tight", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
-body { background: #fff; font-family: var(--sans); font-size: 15px; letter-spacing: -.005em; }
+body { background: var(--bg); font-family: var(--sans); font-size: 15px; letter-spacing: -.005em; }
 .wrap { max-width: 1240px; padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
 .ed-rot { font-size: 10.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta); line-height: 1.5; }
 .ed-rot::before { content: "[ "; } .ed-rot::after { content: " ]"; }
@@ -4396,7 +4396,7 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
 .dec-btns button:hover { border-color: var(--tinta); }
 .texto, .bloco { border-color: var(--linha); }
 .texto .lbl, .bloco .lbl { font-size: 10.5px; letter-spacing: .06em; font-weight: 600; color: var(--tinta); }
-.st-aviso { background: #F4F4F4; border: 0; font-weight: 500; color: var(--tinta); }
+.st-aviso { background: #fff; border: 0; font-weight: 500; color: var(--tinta); }
 .ig, .yt { border-color: var(--linha); }
 .btn-video { font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
 /* Fim e envio */
@@ -4411,13 +4411,13 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
 .ed-rodape { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; padding-top: 18px; font-size: 10.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
 .ed-rodape span:last-child { color: var(--suave); }
 /* Barra fixa */
-.barra { background: rgba(255,255,255,.95); }
+.barra { background: rgba(242,242,240,.95); }
 .prog-txt { font-size: 10.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
 .prog-bar { height: 2px; }
 /* Janelas e tela final */
 .janela h3, .obrigado h2 { font-family: var(--disp); font-weight: 500; text-transform: uppercase; letter-spacing: -.03em; line-height: .95; }
 .janela .acoes button, .janela .acoes a { font-size: 12.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
-.obrigado { background: #fff; }
+.obrigado { background: var(--bg); }
 .obrigado .eyebrow { font-size: 10.5px; font-weight: 500; letter-spacing: .06em; color: var(--tinta); }
 .obrigado .eyebrow::before { content: "[ "; } .obrigado .eyebrow::after { content: " ]"; }
 .resumo { border-color: var(--linha); }
