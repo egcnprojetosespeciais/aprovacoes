@@ -16,7 +16,7 @@
  */
 
 // Nomes das abas
-const VERSAO_SISTEMA = '94'; // preenchida ao montar o arquivo único
+const VERSAO_SISTEMA = '95'; // preenchida ao montar o arquivo único
 const ABA_PROJETOS = 'Projetos';
 const ABA_RESPOSTAS = 'Respostas';
 const ABA_COMO_USAR = 'Como usar';
@@ -171,28 +171,72 @@ function instalarCodigo_(codigo, descricao) {
   return { anterior: cfg.versionNumber || null, nova: versao.versionNumber };
 }
 
+/**
+ * Baixa e instala a versão do GitHub, se for mais nova. Devolve { nova, notas } ou null se já está em dia.
+ * Não usa janelas: serve para o menu e para a verificação automática de hora em hora.
+ */
+function atualizarDoGitHub_(confirmar) {
+  const info = JSON.parse(baixarDoGitHub_('versao.json'));
+  const nova = String(info.versao || '');
+  if (!(Number(nova) > Number(VERSAO_SISTEMA))) return null;
+  if (confirmar && !confirmar(nova, info.notas || '')) return null;
+  const codigo = baixarDoGitHub_('Codigo.gs');
+  const m = codigo.match(/const VERSAO_SISTEMA = '(\d+)'/);
+  if (!m || m[1] !== nova || codigo.length < 100000 || codigo.indexOf('function doGet(') < 0) {
+    throw new Error('O arquivo baixado do GitHub veio incompleto. Nada foi alterado. Tente de novo em alguns minutos.');
+  }
+  const r = instalarCodigo_(codigo, 'Sistema ' + nova);
+  if (r.anterior) PropertiesService.getScriptProperties().setProperty('IMPLANTACAO_ANTERIOR', JSON.stringify({ versao: VERSAO_SISTEMA, numero: r.anterior }));
+  return { nova, notas: info.notas || '' };
+}
+
+/** Chamada de hora em hora (junto com a verificação do Drive). Avisa por e-mail quando atualiza. */
+function atualizarSozinho_() {
+  const p = PropertiesService.getScriptProperties();
+  if (p.getProperty('ATUALIZACAO_AUTOMATICA') === 'nao') return;
+  try {
+    const r = atualizarDoGitHub_();
+    if (!r) return;
+    p.deleteProperty('ERRO_ATUALIZACAO');
+    try {
+      MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Sistema de aprovações atualizado (versão ' + r.nova + ')',
+        'O sistema de aprovações se atualizou sozinho para a versão ' + r.nova + '.\n\n' + r.notas +
+        '\n\nOs links dos clientes continuam os mesmos. Se algo estiver errado, use na planilha: Aprovações → Desfazer última atualização.');
+    } catch (e) { /* sem e-mail: segue */ }
+  } catch (e) {
+    // anota o erro uma vez só (não manda e-mail a cada hora)
+    const msg = String((e && e.message) || e).slice(0, 300);
+    if (p.getProperty('ERRO_ATUALIZACAO') !== msg) { p.setProperty('ERRO_ATUALIZACAO', msg); console.error('Atualização automática: ' + msg); }
+  }
+}
+
+/**
+ * Rode esta função UMA VEZ pelo editor (botão Executar), depois de colar o código e o appsscript.json:
+ * o Google pede a permissão nova (para o sistema se atualizar) e ela fica valendo.
+ */
+function autorizarSistema() {
+  apiScript_('get', '/content');
+  idImplantacao_();
+  console.log('Tudo certo: o sistema já pode se atualizar sozinho. Agora faça Implantar → Gerenciar implantações → lápis → Nova versão → Implantar.');
+}
+
 function menuAtualizarSistema() {
   comAviso_(() => {
     const ui = SpreadsheetApp.getUi();
-    let info;
-    try { info = JSON.parse(baixarDoGitHub_('versao.json')); } catch (e) { throw new Error('Não consegui ver se há versão nova: ' + e.message); }
-    const nova = String(info.versao || '');
-    if (!(Number(nova) > Number(VERSAO_SISTEMA))) {
+    let cancelou = false;
+    const r = atualizarDoGitHub_((nova, notas) => {
+      const ok = ui.alert('Atualizar sistema',
+        'Versão instalada: ' + VERSAO_SISTEMA + '\nVersão nova: ' + nova + '\n\n' + notas +
+        '\n\nOs links dos clientes continuam os mesmos. Atualizar agora?', ui.ButtonSet.YES_NO);
+      cancelou = ok !== ui.Button.YES;
+      return !cancelou;
+    });
+    if (cancelou) return;
+    if (!r) {
       ui.alert('Atualizar sistema', 'O sistema já está na versão mais recente (' + VERSAO_SISTEMA + ').', ui.ButtonSet.OK);
       return;
     }
-    const ok = ui.alert('Atualizar sistema',
-      'Versão instalada: ' + VERSAO_SISTEMA + '\nVersão nova: ' + nova + '\n\n' + (info.notas || '') +
-      '\n\nOs links dos clientes continuam os mesmos. Atualizar agora?', ui.ButtonSet.YES_NO);
-    if (ok !== ui.Button.YES) return;
-    const codigo = baixarDoGitHub_('Codigo.gs');
-    const m = codigo.match(/const VERSAO_SISTEMA = '(\d+)'/);
-    if (!m || m[1] !== nova || codigo.length < 100000 || codigo.indexOf('function doGet(') < 0) {
-      throw new Error('O arquivo baixado do GitHub veio incompleto. Nada foi alterado. Tente de novo em alguns minutos.');
-    }
-    const r = instalarCodigo_(codigo, 'Sistema ' + nova);
-    const p = PropertiesService.getScriptProperties();
-    if (r.anterior) p.setProperty('IMPLANTACAO_ANTERIOR', JSON.stringify({ versao: VERSAO_SISTEMA, numero: r.anterior }));
+    const nova = r.nova;
     ui.alert('Atualizar sistema', 'Pronto! O sistema foi atualizado para a versão ' + nova + ' e já está no ar.\n\n' +
       'Feche e abra a planilha para o menu também se atualizar.\n\nSe algo der errado: Aprovações → Desfazer última atualização.', ui.ButtonSet.OK);
   });
@@ -1116,6 +1160,7 @@ function aoEditarAutomatico(e) {
 
 /** Gatilho de hora em hora: confere se algo mudou no Drive depois da resposta do cliente. */
 function verificarAlteracoesAgendado() {
+  atualizarSozinho_();
   verificarAlteracoes_();
 }
 

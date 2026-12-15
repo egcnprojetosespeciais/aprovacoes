@@ -1,4 +1,4 @@
 {
-  "versao": "94",
-  "notas": "Atualizador do sistema, imagens mais rápidas e layout novo (datas juntas, menos espaço em branco)."
+  "versao": "95",
+  "notas": "Atualização automática: o sistema confere o GitHub de hora em hora e se instala sozinho."
 }
