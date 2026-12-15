@@ -4298,18 +4298,26 @@ body { background: #fff; font-family: var(--sans); font-size: 15px; letter-spaci
 .ed-rot::before { content: "[ "; } .ed-rot::after { content: " ]"; }
 .ed-grade { display: grid; gap: 10px; }
 @media (min-width: 820px) { .ed-grade { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 0 40px; } }
-.ed-barra { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; font-size: 10.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; padding: 18px 0 0; }
+.ed-barra { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; font-size: 10.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; padding: 14px 0 0; }
 .ed-barra span:empty { display: none; }
-@media (min-width: 820px) { .ed-barra { grid-template-columns: minmax(0, 440px) minmax(0, 1fr) auto; column-gap: 40px; } }
-@media (max-width: 819px) { .ed-barra span:nth-child(3) { grid-column: 1 / -1; color: var(--suave); } }
-.topo { padding: 0 0 48px; border-bottom: 1px solid var(--linha); gap: 34px; }
+@media (min-width: 820px) { .ed-barra { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); column-gap: 40px; } }
+@media (max-width: 819px) { .ed-barra { grid-template-columns: 1fr; } .ed-barra span:nth-child(2) { color: var(--suave); } }
+.topo { padding: 0 0 30px; border-bottom: 1px solid var(--linha); gap: 22px; }
 .logo { margin-top: 8px; }
-.ed-hero { padding-top: 56px; align-items: end; }
-@media (min-width: 820px) { .ed-hero { padding-top: 110px; } .ed-hero .ed-rot { align-self: start; padding-top: 8px; } }
+.ed-hero { padding-top: 22px; align-items: end; }
+@media (min-width: 820px) { .ed-hero { padding-top: 30px; } .ed-hero .ed-rot { align-self: start; padding-top: 8px; } }
 h1 { font-family: var(--disp); font-weight: 500; text-transform: uppercase; font-size: clamp(28px, 7.4vw, 62px); line-height: .9; letter-spacing: -.035em; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
 h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
-.prazo { border: 0; padding: 0; display: block; }
-.prazo strong { font-family: var(--disp); font-weight: 500; font-size: clamp(18px, 3vw, 24px); letter-spacing: -.025em; line-height: 1; text-transform: uppercase; }
+/* rótulo logo acima do texto dele, na mesma coluna */
+@media (min-width: 820px) { .ed-pilha > * { grid-column: 2; } }
+.ed-pilha > .ed-rot, .ed-pilha > div:first-child > .ed-rot { margin-bottom: 4px; }
+.peca-cab.ed-pilha { gap: 12px 40px; }
+.ed-datas { display: flex; flex-wrap: wrap; gap: 14px 40px; }
+.topo .prazo { display: grid; border: 0; padding: 0; }
+.ed-dt { display: grid; gap: 6px; }
+.ed-dt strong { font-family: var(--disp); font-weight: 500; font-size: 19px; letter-spacing: -.01em; line-height: 1.1; text-transform: uppercase; }
+@media (min-width: 820px) { .ed-hero h1 { grid-column: 2; grid-row: 1; } .ed-hero .ed-datas { grid-column: 1; grid-row: 1; align-self: end; padding-bottom: 6px; } }
+@media (max-width: 819px) { .ed-hero { gap: 26px; } }
 .mudou { background: none; border: 0; padding: 0; font-size: 14px; max-width: 46ch; }
 .passos { background: none; border: 0; padding: 0 0 0 1.4em; margin: 0; max-width: 46ch; font-size: 14px; line-height: 1.5; display: grid; gap: 6px; }
 .passos b { font-weight: 600; }
@@ -4317,8 +4325,8 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
 .peca-qtd { font-size: 10.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); margin-top: 2px; }
 .links-topo a { font-size: 13px; }
 /* Peças */
-.peca { padding: 64px 0 24px; }
-.peca-cab { margin-bottom: 36px; align-items: start; }
+.peca { padding: 40px 0 20px; }
+.peca-cab { margin-bottom: 24px; align-items: start; }
 .peca-tit { display: grid; gap: 14px; justify-items: start; }
 .peca h2 { font-family: var(--disp); font-weight: 500; text-transform: uppercase; font-size: clamp(26px, 6vw, 50px); line-height: .9; letter-spacing: -.035em; margin: 0; }
 .peca-sub { font-size: 14px; color: var(--suave); }
@@ -4338,15 +4346,15 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
 .ig, .yt { border-color: var(--linha); }
 .btn-video { font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
 /* Fim e envio */
-.fim-envio { max-width: none; margin: 72px 0 0; border: 0; border-top: 1px solid var(--linha); padding: 48px 0 0; gap: 18px; }
-@media (min-width: 820px) { .fim-envio { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); column-gap: 40px; } .fim-envio > :not(.ed-rot) { grid-column: 2; } .fim-envio > .ed-rot { grid-row: 1 / span 5; } }
+.fim-envio { max-width: none; margin: 48px 0 0; border: 0; border-top: 1px solid var(--linha); padding: 48px 0 0; gap: 18px; }
+@media (min-width: 820px) { .fim-envio { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); column-gap: 40px; } .fim-envio > * { grid-column: 2; } }
 .fim-envio h2 { font-family: var(--disp); font-weight: 500; text-transform: uppercase; font-size: clamp(24px, 4.8vw, 38px); line-height: .92; letter-spacing: -.035em; }
 .fim-prog, .fim-nota { font-size: 14px; max-width: 46ch; }
 .campo-nome label { font-size: 10.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
 .campo-nome input { border: 0; border-bottom: 1px solid var(--tinta); padding: 10px 0; background: none; }
 .btn-enviar { font-size: 12.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
 .btn-enviar.grande { font-size: 13px; }
-.ed-rodape { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 18px; font-size: 10.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.ed-rodape { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; padding-top: 18px; font-size: 10.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
 .ed-rodape span:last-child { color: var(--suave); }
 /* Barra fixa */
 .barra { background: rgba(255,255,255,.95); }
@@ -4370,7 +4378,7 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
 <div class="wrap">
   <header class="topo" id="topo"></header>
   <main id="pecas"></main>
-  <section class="fim-envio" id="fim-envio">
+  <section class="fim-envio ed-pilha" id="fim-envio">
     <div class="ed-rot">Enviar</div>
     <h2>Terminou?<br>Envie suas respostas</h2>
     <p class="fim-prog" id="fim-prog"></p>
@@ -4496,19 +4504,21 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
   // ---------- topo ----------
   function montarTopo() {
     var h = '<div class="ed-barra"><span>' + esc(D.topo || 'Aprovação de conteúdos') + '</span>' +
-      '<span>' + (P.veiculacao ? 'Veiculação ' + esc(P.veiculacao) : '') + '</span>' +
       '<span>' + (D.atualizado ? 'Atualizado ' + esc(D.atualizado) : '') + '</span></div>';
     if (D.logo != null) h += '<div class="logo"><div class="midia" data-img="' + D.logo + '" style="position:relative;height:44px;width:200px"><img alt="' + esc(P.cliente) + '" style="object-fit:contain;object-position:left center"></div></div>';
-    h += '<div class="ed-grade ed-hero"><div class="ed-rot">Aprovação</div>' +
-      '<h1>' + (P.cliente ? '<span class="cli">' + esc(P.cliente) + '</span>' : '') + esc(P.acao || 'Material para aprovação') + '</h1></div>';
-    if (P.prazo) h += '<div class="ed-grade"><div class="ed-rot">Aprovar até</div><div class="prazo"><strong>' + esc(P.prazo) + '</strong></div></div>';
+    // Datas (prazo e veiculação): ficam juntas; a que estiver em branco não aparece
+    var datas = '';
+    if (P.prazo) datas += '<div class="ed-dt prazo"><div class="ed-rot">Aprovar até</div><strong>' + esc(P.prazo) + '</strong></div>';
+    if (P.veiculacao) datas += '<div class="ed-dt"><div class="ed-rot">Veiculação</div><strong>' + esc(P.veiculacao) + '</strong></div>';
+    h += '<div class="ed-grade ed-hero">' +
+      '<h1>' + (P.cliente ? '<span class="cli">' + esc(P.cliente) + '</span>' : '') + esc(P.acao || 'Material para aprovação') + '</h1>' +
+      (datas ? '<div class="ed-datas">' + datas + '</div>' : '') + '</div>';
     if (P.mudou) h += '<div class="ed-grade"><div class="ed-rot">O que mudou</div><div class="mudou">' + esc(P.mudou) + '</div></div>';
-    h += '<div class="ed-grade instrucao"><div class="ed-rot">Como responder</div><ol class="passos">' +
+    h += '<div class="ed-grade ed-pilha instrucao"><div class="ed-rot">Como responder</div><ol class="passos">' +
       '<li>Em cada tela, toque em <b>✅ Aprovado</b> ou <b>✏️ Ajustar</b>.</li>' +
       '<li>Para pedir uma mudança, toque em <b>✏️ Ajustar</b> e escreva o que mudar.</li>' +
       '<li>No final da página, escreva seu nome e toque em <b>Enviar respostas</b>. <u>Só assim a equipe recebe.</u></li>' +
       '</ol></div>';
-    h += '<div class="ed-grade"><div class="ed-rot">Imprimir</div><div class="links-topo"><a href="' + esc(D.printUrl) + '" target="_blank" rel="noopener">Versão para imprimir / PDF</a></div></div>';
     $('topo').innerHTML = h;
     var nome = ler('aprov:nome');
     if (nome) $('nome').value = nome;
@@ -4649,7 +4659,7 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
       p.tipo === 'carrossel' ? p.telas.length + (p.telas.length === 1 ? ' card' : ' cards') :
       p.tipo === 'instazine' ? p.telas.length + (p.telas.length === 1 ? ' tela' : ' telas') :
       p.tipo === 'tiktok' && p.fotos ? p.telas.length + ' telas' : '';
-    return '<div class="peca-cab ed-grade"><div><div class="ed-rot">Peça ' + (p.num < 10 ? '0' : '') + p.num + '</div>' + (qtd ? '<div class="peca-qtd">' + qtd + '</div>' : '') + '</div><div class="peca-tit">' +
+    return '<div class="peca-cab ed-grade ed-pilha"><div><div class="ed-rot">Peça ' + (p.num < 10 ? '0' : '') + p.num + '</div>' + (qtd ? '<div class="peca-qtd">' + qtd + '</div>' : '') + '</div><div class="peca-tit">' +
       '<h2>' + esc(p.tipoNome) + '</h2>' +
       (p.titulo && p.titulo.toLowerCase() !== p.tipoNome.toLowerCase() ? '<div class="peca-sub">' + esc(p.titulo) + '</div>' : '') +
       (temItens && (p.tipo === 'stories' || p.tipo === 'carrossel' || p.tipo === 'instazine' || p.fotos) ? '<button type="button" class="btn-peca" data-aprovar-peca="' + p.num + '">✅ Aprovar peça inteira</button>' : '') +
