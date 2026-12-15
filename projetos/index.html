@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Estúdio de Criação – Projetos</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#F6F3EE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Projetos EGCN">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #FAF9F6; color: #111; font: 16px/1.5 Arial, sans-serif; }
   .c { text-align: center; padding: 24px; max-width: 440px; }
@@ -27,6 +35,9 @@
   var EXEC = 'https://script.google.com/macros/s/' + ID + '/exec';
 
   // Busca os dados JUNTO com a página (e não depois), para abrir mais rápido
+  // App no celular: registra o service worker (necessário para o "Instalar app")
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+
   window.__EGCN_PRE = fetch(EXEC, {
     method: 'POST', credentials: 'omit', redirect: 'follow',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -42,7 +53,9 @@
     });
 
   function abrir(html, titulo) {
-    var extra = '<script>(' + SHIM.toString() + ')(' + JSON.stringify(EXEC) + ');<\/script>';
+    var extra = '<script>(' + SHIM.toString() + ')(' + JSON.stringify(EXEC) + ');' +
+      'window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__EGCN_INSTALL=e;});<\/script>' +
+      '<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="theme-color" content="#F6F3EE"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Projetos EGCN"><meta name="apple-mobile-web-app-status-bar-style" content="default">';
     if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, function (m) { return m + extra; });
     else html = extra + html;
     document.open();
