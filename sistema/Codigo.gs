@@ -128,7 +128,7 @@ function apiScript_(metodo, caminho, corpo) {
       throw new Error('A chave "API do Google Apps Script" está desligada.\n\nAbra script.google.com/home/usersettings, ligue a chave e tente de novo (pode levar alguns minutos para valer).');
     }
     if (r.getResponseCode() === 403 && /scope|insufficient/i.test(txt)) {
-      throw new Error('Falta a permissão para o sistema se atualizar. Confira o arquivo appsscript.json (passo único da configuração do atualizador).');
+      throw new Error('Falta a permissão para o sistema se atualizar. Confira o arquivo appsscript.json (passo único da configuração do atualizador).\n\nResposta do Google: ' + txt.slice(0, 400));
     }
     throw new Error('O Google recusou a atualização (' + r.getResponseCode() + '): ' + txt.slice(0, 300));
   }
