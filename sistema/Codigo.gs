@@ -16,7 +16,7 @@
  */
 
 // Nomes das abas
-const VERSAO_SISTEMA = '97'; // preenchida ao montar o arquivo único
+const VERSAO_SISTEMA = '98'; // preenchida ao montar o arquivo único
 const ABA_PROJETOS = 'Projetos';
 const ABA_RESPOSTAS = 'Respostas';
 const ABA_COMO_USAR = 'Como usar';
@@ -921,10 +921,11 @@ function gerarLink_(sh, row) {
     v.texto += ' · "Collab" está marcado, mas a coluna "Cliente" está vazia';
     anotarValidacao_(sh, row, d.m, v.texto);
   }
-  // Libera para leitura (só quem tem o link) o doc da matéria de site, para o botão "abrir no Docs"
+  // Libera por link os arquivos que o cliente abre. O doc da matéria de site (Google Docs) fica como
+  // "Comentarista": o cliente edita o texto no modo sugestão e a equipe aceita ou recusa cada mudança.
   const aLiberar = [];
   (v.est.pecas || []).forEach((pc) => {
-    if (pc.site && pc.site.docId) aLiberar.push({ id: pc.site.docId, oQue: 'o doc da matéria' });
+    if (pc.site && pc.site.docId) aLiberar.push({ id: pc.site.docId, oQue: 'o doc da matéria', comentar: !!pc.site.docEditavel });
     if (pc.post && pc.post.videoId) aLiberar.push({ id: pc.post.videoId, oQue: 'o vídeo de ' + pc.tipoNome });
     (pc.liberar || []).forEach((id) => aLiberar.push({ id, oQue: 'um vídeo d' + (pc.tipo === 'carrossel' ? 'o carrossel' : pc.tipo === 'instazine' ? 'o instazine' : pc.tipo === 'tiktok' ? 'o TikTok' : 'os stories') }));
   });
@@ -933,13 +934,21 @@ function gerarLink_(sh, row) {
     const oQue = x.oQue;
     try {
       const f = DriveApp.getFileById(arquivoId);
-      // Já está aberto para quem tem o link? Então não precisa mexer.
       const acesso = f.getSharingAccess();
-      if (acesso === DriveApp.Access.ANYONE_WITH_LINK || acesso === DriveApp.Access.ANYONE) return;
+      const aberto = acesso === DriveApp.Access.ANYONE_WITH_LINK || acesso === DriveApp.Access.ANYONE;
+      if (x.comentar) {
+        // Já deixa comentar ou editar por link? Então não mexe. Senão, abre como Comentarista.
+        const perm = aberto ? f.getSharingPermission() : null;
+        if (perm === DriveApp.Permission.COMMENT || perm === DriveApp.Permission.EDIT) return;
+        f.setSharing(aberto ? acesso : DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.COMMENT);
+        return;
+      }
+      // Já está aberto para quem tem o link? Então não precisa mexer.
+      if (aberto) return;
       f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     } catch (e) {
       v.texto += ' · ' + oQue.charAt(0).toUpperCase() + oQue.slice(1) + ' ainda não está aberto para quem tem o link, e o sistema não tem permissão para abrir. ' +
-        'Peça a quem é dono do arquivo: Compartilhar → Acesso geral → "Qualquer pessoa com o link" → Leitor. Depois gere o link de novo';
+        'Peça a quem é dono do arquivo: Compartilhar → Acesso geral → "Qualquer pessoa com o link" → ' + (x.comentar ? 'Comentarista' : 'Leitor') + '. Depois gere o link de novo';
       anotarValidacao_(sh, row, d.m, v.texto);
     }
   });
@@ -1538,7 +1547,7 @@ function montarAbaComoUsar_(ss) {
     ['Segundo parágrafo…', 'mono'],
     ['• A capa é a imagem com "capa" no nome (ou a primeira). "Imagem 1" é o arquivo "imagem 1.jpg".', 'texto'],
     ['• O cabeçalho do mockup mostra a revista (Vogue, Vogue Noiva, GQ, Glamour, Casa Vogue, ou os posts conjuntos "Vogue e Vogue Noiva", "Vogue e GQ" e "Vogue, GQ e Glamour") da coluna "Revista" (ou do Perfil Instagram).', 'texto'],
-    ['• No fim da matéria aparece o link "Abrir o texto no Google Docs". O sistema libera esse doc só para leitura, por link, ao gerar o link de aprovação.', 'texto'],
+    ['• Quando o texto vem de um Google Doc, a página mostra o bloco "Abrir o documento para editar" (no começo e no fim da matéria). O cliente muda o texto direto no Docs, no modo sugestão; não há comentário por trechos na página. Ao gerar o link, o sistema libera esse doc como Comentarista para quem tem o link.', 'texto'],
     ['', ''],
     ['O que o cliente pode fazer', 'secao'],
     ['• Marcar ✅ Aprovado ou ✏️ Ajustar em cada tela, card, post ou na matéria. Pode enviar tudo de uma vez ou só uma parte (e voltar depois pelo mesmo link para o resto).', 'texto'],
@@ -2192,7 +2201,8 @@ function montarEstruturaSemCache_(pastaId) {
       const dS = docDoSite[p.num];
       if (dS) {
         peca.site.docId = dS.getId();
-        peca.site.docUrl = dS.getMimeType() === MimeType.GOOGLE_DOCS ? 'https://docs.google.com/document/d/' + dS.getId() + '/view' : dS.getUrl();
+        peca.site.docEditavel = dS.getMimeType() === MimeType.GOOGLE_DOCS;
+        peca.site.docUrl = peca.site.docEditavel ? 'https://docs.google.com/document/d/' + dS.getId() + '/edit' : dS.getUrl();
       }
       totalTelas += 1;
     }
@@ -4358,6 +4368,15 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
 .ed-pilha > .ed-rot, .ed-pilha > div:first-child > .ed-rot { margin-bottom: 4px; }
 .peca-cab.ed-pilha { gap: 12px 40px; }
 .ed-aviso .ed-rot { color: var(--ajuste); }
+/* Matéria de site: bloco "editar no Google Docs" (v98) — mesmo projeto gráfico: caixa branca, fio, botão preto */
+.doc-edit { max-width: 820px; margin: 0 auto 28px; background: var(--papel); border: 1px solid var(--linha); color: var(--tinta); padding: 22px 24px; display: grid; gap: 16px; }
+.doc-edit-tit { margin: 8px 0 4px; font-size: 19px; line-height: 1.3; font-weight: 500; letter-spacing: -.01em; }
+.doc-edit-dica { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--suave); max-width: 56ch; }
+.doc-edit-btn { justify-self: start; display: inline-flex; align-items: center; gap: 10px; background: var(--tinta); color: #fff; text-decoration: none; font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; padding: 14px 20px; min-height: 46px; }
+.doc-edit-btn:hover { background: #333; }
+.doc-edit.doc-fim { margin: 0 0 26px; }
+@media (min-width: 700px) { .doc-edit { grid-template-columns: 1fr auto; align-items: center; gap: 28px; padding: 26px 30px; } }
+@media (max-width: 699px) { .doc-edit { padding: 20px 18px; } .doc-edit-btn { justify-self: stretch; justify-content: center; letter-spacing: .03em; padding: 15px 12px; white-space: nowrap; } }
 /* Site: guia e avaliação final no mesmo estilo do resto */
 .site-guia { background: none; border: 0; padding: 0; margin: 0 0 28px; color: var(--tinta); font-size: 14px; }
 .site-guia .passos { margin: 0; }
@@ -4593,6 +4612,7 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
 
   // ---------- textos comentáveis ----------
   var TXTS = {};   // chave -> textos que o cliente pode comentar
+  function siteDoc(peca) { return !!(peca && peca.tipo === 'site' && peca.site && peca.site.docUrl && peca.site.docEditavel); }
   var LIMITE = 700;
   function comentavel(item, texto, tag, cls, ig) {
     if (!texto) return '';
@@ -4697,8 +4717,11 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
           '<div class="acoes-t"><button type="button" data-add-trecho>Adicionar comentário</button><button type="button" class="sec" data-cancel-trecho>Cancelar</button></div>' +
         '</div>' +
         '<ol class="lista-trechos"></ol>' : '') +
-      '<label for="c-' + esc(item.chave) + '">Comentário geral' + (TXTS[item.chave].length ? ' (opcional)' : '') + '</label>' +
-      '<textarea class="geral" id="c-' + esc(item.chave) + '" maxlength="' + LIMITE + '" placeholder="' + (peca.tipo === 'site' ? 'Ex.: trocar a foto de capa; o tom do texto está muito formal.' : 'Ex.: clarear a foto; trocar a ordem das telas.') + '"></textarea>' +
+      (siteDoc(peca)
+        ? '<p class="aj-dica"><b>Mudanças no texto: faça no Google Docs</b> (botão acima). Aqui, se quiser, avise a equipe ou peça outra coisa, como trocar uma foto.</p>' +
+          '<label for="c-' + esc(item.chave) + '">Recado para a equipe (opcional)</label>'
+        : '<label for="c-' + esc(item.chave) + '">Comentário geral' + (TXTS[item.chave].length ? ' (opcional)' : '') + '</label>') +
+      '<textarea class="geral" id="c-' + esc(item.chave) + '" maxlength="' + LIMITE + '" placeholder="' + (siteDoc(peca) ? 'Ex.: já fiz as alterações no documento; trocar a foto de capa.' : peca.tipo === 'site' ? 'Ex.: trocar a foto de capa; o tom do texto está muito formal.' : 'Ex.: clarear a foto; trocar a ordem das telas.') + '"></textarea>' +
       '<div class="cont"><span class="n">0</span>/' + LIMITE + '</div>' +
       '<p class="aviso-reescrita geral-aviso" hidden>Parece que você reescreveu o texto. Prefira marcar o trecho acima e dizer o que mudar.</p>' +
       '<div class="anexos"><label class="btn-anexo">📎 Enviar foto para substituir<input type="file" accept="image/*" multiple data-anexo></label>' +
@@ -4826,38 +4849,58 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
     return '<div class="dec-site" id="it-' + esc(item.chave) + '"><div class="dec-rot">' + esc(item.rotulo) + selos(item) + '</div>' + decisao(item, p, textos) + '</div>';
   }
   function figura(img, legenda, item, p, dentro) {
+    var soLer = p && p.site && p.site.docUrl && p.site.docEditavel;
     return '<figure class="site-fig' + (dentro ? ' dentro' : '') + '"><div class="site-img claro">' + midia(img) + '</div>' +
-      (legenda ? comentavel(item, legenda, 'figcaption', '') : '') + '</figure>';
+      (legenda ? comentavel(soLer ? null : item, legenda, 'figcaption', '') : '') + '</figure>';
+  }
+  // Bloco de destaque "editar o texto no Google Docs" (matéria de site)
+  function caixaDoc(url, fim) {
+    return '<div class="doc-edit' + (fim ? ' doc-fim' : '') + '"><div class="doc-edit-txt">' +
+      '<div class="ed-rot">' + (fim ? 'Mudanças no texto' : 'Editar o texto') + '</div>' +
+      '<p class="doc-edit-tit">' + (fim ? 'Ainda falta mudar alguma coisa no texto? Faça direto no documento.' : 'Toda mudança no texto é feita no Google Docs, não nesta página.') + '</p>' +
+      '<p class="doc-edit-dica">Escreva direto no texto: suas alterações ficam marcadas como sugestão para a equipe. É preciso estar conectado a uma conta Google.</p></div>' +
+      '<a class="doc-edit-btn" href="' + esc(url) + '" target="_blank" rel="noopener">Abrir o documento para editar <span aria-hidden="true">↗</span></a></div>';
   }
   function site(p) {
     var S = p.site, R0 = REVISTAS[P.revista] || REVISTAS.vogue, it = S.item;
+    var modoDoc = !!(S.docUrl && S.docEditavel);
+    // No modo Docs o texto da prévia é só leitura (nada de tocar na frase para comentar)
+    var cm = modoDoc ? function (item, texto, tag, cls, ig) { return comentavel(null, texto, tag, cls, ig); } : comentavel;
     var textos = [S.titulo, S.linhaFina, S.capa && S.capa.legenda];
     S.blocos.forEach(function (b) { textos.push(b.tipo === 'img' ? b.legenda : b.inter, b.tipo === 'img' ? '' : b.texto); });
-    var h = cabecalhoPeca(p, '<div class="ed-grade ed-pilha site-guia"><div class="ed-rot">Como avaliar a matéria</div>' +
-      '<ol class="passos"><li>Leia a matéria inteira, como vai aparecer no site.</li>' +
-      '<li>Quer mudar algo? <b>Toque na frase</b> (ou selecione as palavras) e escreva o que mudar.</li>' +
-      '<li>No fim da matéria, aprove ou confirme os ajustes.</li></ol></div>');
+    var h = cabecalhoPeca(p, modoDoc
+      ? '<div class="ed-grade ed-pilha site-guia"><div class="ed-rot">Como avaliar a matéria</div>' +
+        '<ol class="passos"><li>Leia a prévia abaixo: é como a matéria vai aparecer no site.</li>' +
+        '<li>Para mudar o texto, toque em <b>Abrir o documento para editar</b> e escreva direto no Google Docs.</li>' +
+        '<li>Volte aqui e, no fim da matéria, toque em <b>✅ Aprovado</b> ou <b>✏️ Ajustar</b>.</li></ol></div>' + caixaDoc(S.docUrl, false)
+      : '<div class="ed-grade ed-pilha site-guia"><div class="ed-rot">Como avaliar a matéria</div>' +
+        '<ol class="passos"><li>Leia a matéria inteira, como vai aparecer no site.</li>' +
+        '<li>Quer mudar algo? <b>Toque na frase</b> (ou selecione as palavras) e escreva o que mudar.</li>' +
+        '<li>No fim da matéria, aprove ou confirme os ajustes.</li></ol></div>');
     h += '<div class="site-wrap"><div class="site site-' + esc(P.revista || 'generica') + '">';
     if (R0.dominio) h += '<div class="site-url">🔒 <span>' + esc(R0.dominio) + '/marcas-parceiras/</span></div>';
     h += '<div class="site-cab"><span class="menu">☰ Menu</span><span class="marca"><span class="logo-txt">' + esc(R0.logo) + (R0.sub ? '<small>' + esc(R0.sub) + '</small>' : '') + '</span></span>' +
       '<span class="secao">Marcas<br>Parceiras</span></div><article class="site-art">';
     if (S.chapeu) h += '<div class="site-chapeu">' + esc(S.chapeu) + '</div>';
-    h += S.titulo ? comentavel(it, S.titulo, 'h1', 'site-tit') : '<h1 class="site-tit"><span style="color:#999">(sem título no doc)</span></h1>';
-    if (S.linhaFina) h += comentavel(it, S.linhaFina, 'p', 'site-fina');
+    h += S.titulo ? cm(it, S.titulo, 'h1', 'site-tit') : '<h1 class="site-tit"><span style="color:#999">(sem título no doc)</span></h1>';
+    if (S.linhaFina) h += cm(it, S.linhaFina, 'p', 'site-fina');
     h += '<p class="site-por">Por ' + (S.autor ? '<a>' + esc(S.autor) + '</a>, via ' : '') + 'Estúdio de Criação</p>';
     h += '<p class="site-data">' + esc(P.veiculacao || '') + '</p>';
     if (S.capa) h += figura(S.capa.img, S.capa.legenda, it, p, false) + '<p class="site-pub">CONTINUA DEPOIS DA PUBLICIDADE</p>';
     S.blocos.forEach(function (b) {
       if (b.tipo === 'img') { h += figura(b.img, b.legenda, it, p, true); return; }
-      if (b.inter) h += comentavel(it, b.inter, 'h2', 'site-inter');
-      h += comentavel(it, b.texto, 'p', 'site-p');
+      if (b.inter) h += cm(it, b.inter, 'h2', 'site-inter');
+      h += cm(it, b.texto, 'p', 'site-p');
     });
-    if (S.docUrl) h += '<div class="site-doc"><span>Você pode acessar o arquivo em Docs por aqui:</span><a href="' + esc(S.docUrl) + '" target="_blank" rel="noopener">📄 Abrir o texto no Google Docs</a></div>';
+    if (S.docUrl && !modoDoc) h += '<div class="site-doc"><span>Você pode acessar o arquivo em Docs por aqui:</span><a href="' + esc(S.docUrl) + '" target="_blank" rel="noopener">📄 Abrir o texto no Google Docs</a></div>';
     h += '<div class="site-prox">Próxima ›</div></article></div></div>';
     if (it) {
-      h += '<div class="dec-site dec-final" id="it-' + esc(it.chave) + '"><div class="dec-rot"><span class="ed-rot">Sua avaliação da matéria</span>' + selos(it) + '</div>' +
-        '<p class="site-final-dica">Seus comentários em trechos aparecem numerados no texto e listados aqui. Pode comentar quantos trechos quiser.</p>' +
-        decisao(it, p, textos.filter(Boolean)) + '</div>';
+      h += '<div class="dec-site dec-final" id="it-' + esc(it.chave) + '">' + (modoDoc ? caixaDoc(S.docUrl, true) : '') +
+        '<div class="dec-rot"><span class="ed-rot">Sua avaliação da matéria</span>' + selos(it) + '</div>' +
+        (modoDoc
+          ? '<p class="site-final-dica">Está tudo certo? Toque em <b>✅ Aprovado</b>. Mudou algo no documento ou quer trocar uma foto? Toque em <b>✏️ Ajustar</b>.</p>'
+          : '<p class="site-final-dica">Seus comentários em trechos aparecem numerados no texto e listados aqui. Pode comentar quantos trechos quiser.</p>') +
+        decisao(it, p, modoDoc ? [] : textos.filter(Boolean)) + '</div>';
     }
     return h;
   }
@@ -5036,7 +5079,7 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
     pintarDecisao(chave);
     salvarRascunho();
     atualizarProgresso();
-    if (R[chave].d === 'ajuste' && !(TXTS[chave] || []).length) {
+    if (R[chave].d === 'ajuste' && !(TXTS[chave] || []).length && !document.querySelector('.peca-site [data-chave="' + chave + '"] .aj .aj-dica')) {
       var ta = document.querySelector('.dec[data-chave="' + chave + '"] textarea.geral');
       if (ta && !ta.value) ta.focus();
     }
@@ -5054,7 +5097,7 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
   var timerRasc = null, ultimoRasc = '';
   function respostasParaEnviar() {
     return ITENS.filter(function (i) { return R[i.chave] && R[i.chave].d && R[i.chave].sujo; })
-      .map(function (i) { return { chave: i.chave, d: R[i.chave].d, c: R[i.chave].c || '', trechos: R[i.chave].d === 'ajuste' ? (R[i.chave].trechos || []) : [], anexos: R[i.chave].d === 'ajuste' ? (R[i.chave].anexos || []) : [] }; });
+      .map(function (i) { return { chave: i.chave, d: R[i.chave].d, c: R[i.chave].c || (R[i.chave].d === 'ajuste' && siteDoc(i.peca) ? 'Alterações feitas no Google Docs.' : ''), trechos: R[i.chave].d === 'ajuste' ? (R[i.chave].trechos || []) : [], anexos: R[i.chave].d === 'ajuste' ? (R[i.chave].anexos || []) : [] }; });
   }
   function agendarRascunhoServidor(agora) {
     if (D.previa || !D.token) return;
@@ -5598,7 +5641,7 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
       irPara($('nome')); setTimeout(function () { $('nome').focus({ preventScroll: true }); }, 400);
       return;
     }
-    var semTexto = ITENS.filter(function (i) { return R[i.chave] && R[i.chave].d === 'ajuste' && !String(R[i.chave].c || '').trim() && !(R[i.chave].trechos || []).length && !(R[i.chave].anexos || []).length; });
+    var semTexto = ITENS.filter(function (i) { return !siteDoc(i.peca) && R[i.chave] && R[i.chave].d === 'ajuste' && !String(R[i.chave].c || '').trim() && !(R[i.chave].trechos || []).length && !(R[i.chave].anexos || []).length; });
     if (semTexto.length) {
       registrarTentativa('marcou ✏️ Ajustar sem escrever o comentário em ' + semTexto.map(function (i) { return 'Peça ' + i.peca.num + ' – ' + i.rotulo; }).join(', '));
       var ta = document.querySelector('.dec[data-chave="' + semTexto[0].chave + '"] textarea.geral');
