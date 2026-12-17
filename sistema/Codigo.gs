@@ -16,7 +16,7 @@
  */
 
 // Nomes das abas
-const VERSAO_SISTEMA = '98'; // preenchida ao montar o arquivo único
+const VERSAO_SISTEMA = '99'; // preenchida ao montar o arquivo único
 const ABA_PROJETOS = 'Projetos';
 const ABA_RESPOSTAS = 'Respostas';
 const ABA_COMO_USAR = 'Como usar';
@@ -4718,7 +4718,7 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
         '</div>' +
         '<ol class="lista-trechos"></ol>' : '') +
       (siteDoc(peca)
-        ? '<p class="aj-dica"><b>Mudanças no texto: faça no Google Docs</b> (botão acima). Aqui, se quiser, avise a equipe ou peça outra coisa, como trocar uma foto.</p>' +
+        ? '<p class="aj-dica"><b>Mudanças no texto: faça no Google Docs</b> (botão no início da matéria). Aqui, se quiser, avise a equipe ou peça outra coisa, como trocar uma foto.</p>' +
           '<label for="c-' + esc(item.chave) + '">Recado para a equipe (opcional)</label>'
         : '<label for="c-' + esc(item.chave) + '">Comentário geral' + (TXTS[item.chave].length ? ' (opcional)' : '') + '</label>') +
       '<textarea class="geral" id="c-' + esc(item.chave) + '" maxlength="' + LIMITE + '" placeholder="' + (siteDoc(peca) ? 'Ex.: já fiz as alterações no documento; trocar a foto de capa.' : peca.tipo === 'site' ? 'Ex.: trocar a foto de capa; o tom do texto está muito formal.' : 'Ex.: clarear a foto; trocar a ordem das telas.') + '"></textarea>' +
@@ -4895,7 +4895,7 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
     if (S.docUrl && !modoDoc) h += '<div class="site-doc"><span>Você pode acessar o arquivo em Docs por aqui:</span><a href="' + esc(S.docUrl) + '" target="_blank" rel="noopener">📄 Abrir o texto no Google Docs</a></div>';
     h += '<div class="site-prox">Próxima ›</div></article></div></div>';
     if (it) {
-      h += '<div class="dec-site dec-final" id="it-' + esc(it.chave) + '">' + (modoDoc ? caixaDoc(S.docUrl, true) : '') +
+      h += '<div class="dec-site dec-final" id="it-' + esc(it.chave) + '">' +
         '<div class="dec-rot"><span class="ed-rot">Sua avaliação da matéria</span>' + selos(it) + '</div>' +
         (modoDoc
           ? '<p class="site-final-dica">Está tudo certo? Toque em <b>✅ Aprovado</b>. Mudou algo no documento ou quer trocar uma foto? Toque em <b>✏️ Ajustar</b>.</p>'
