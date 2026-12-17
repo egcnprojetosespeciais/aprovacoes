@@ -16,7 +16,7 @@
  */
 
 // Nomes das abas
-const VERSAO_SISTEMA = '99'; // preenchida ao montar o arquivo único
+const VERSAO_SISTEMA = '100'; // preenchida ao montar o arquivo único
 const ABA_PROJETOS = 'Projetos';
 const ABA_RESPOSTAS = 'Respostas';
 const ABA_COMO_USAR = 'Como usar';
@@ -4718,7 +4718,7 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
         '</div>' +
         '<ol class="lista-trechos"></ol>' : '') +
       (siteDoc(peca)
-        ? '<p class="aj-dica"><b>Mudanças no texto: faça no Google Docs</b> (botão no início da matéria). Aqui, se quiser, avise a equipe ou peça outra coisa, como trocar uma foto.</p>' +
+        ? '<p class="aj-dica"><b>Mudanças no texto: faça no Google Docs</b> (botão acima). Aqui, se quiser, avise a equipe ou peça outra coisa, como trocar uma foto.</p>' +
           '<label for="c-' + esc(item.chave) + '">Recado para a equipe (opcional)</label>'
         : '<label for="c-' + esc(item.chave) + '">Comentário geral' + (TXTS[item.chave].length ? ' (opcional)' : '') + '</label>') +
       '<textarea class="geral" id="c-' + esc(item.chave) + '" maxlength="' + LIMITE + '" placeholder="' + (siteDoc(peca) ? 'Ex.: já fiz as alterações no documento; trocar a foto de capa.' : peca.tipo === 'site' ? 'Ex.: trocar a foto de capa; o tom do texto está muito formal.' : 'Ex.: clarear a foto; trocar a ordem das telas.') + '"></textarea>' +
@@ -4856,8 +4856,8 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
   // Bloco de destaque "editar o texto no Google Docs" (matéria de site)
   function caixaDoc(url, fim) {
     return '<div class="doc-edit' + (fim ? ' doc-fim' : '') + '"><div class="doc-edit-txt">' +
-      '<div class="ed-rot">' + (fim ? 'Mudanças no texto' : 'Editar o texto') + '</div>' +
-      '<p class="doc-edit-tit">' + (fim ? 'Ainda falta mudar alguma coisa no texto? Faça direto no documento.' : 'Toda mudança no texto é feita no Google Docs, não nesta página.') + '</p>' +
+      '<div class="ed-rot">' + 'Editar o texto' + '</div>' +
+      '<p class="doc-edit-tit">' + 'Toda mudança no texto é feita no Google Docs, não nesta página.' + '</p>' +
       '<p class="doc-edit-dica">Escreva direto no texto: suas alterações ficam marcadas como sugestão para a equipe. É preciso estar conectado a uma conta Google.</p></div>' +
       '<a class="doc-edit-btn" href="' + esc(url) + '" target="_blank" rel="noopener">Abrir o documento para editar <span aria-hidden="true">↗</span></a></div>';
   }
@@ -4871,8 +4871,8 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
     var h = cabecalhoPeca(p, modoDoc
       ? '<div class="ed-grade ed-pilha site-guia"><div class="ed-rot">Como avaliar a matéria</div>' +
         '<ol class="passos"><li>Leia a prévia abaixo: é como a matéria vai aparecer no site.</li>' +
-        '<li>Para mudar o texto, toque em <b>Abrir o documento para editar</b> e escreva direto no Google Docs.</li>' +
-        '<li>Volte aqui e, no fim da matéria, toque em <b>✅ Aprovado</b> ou <b>✏️ Ajustar</b>.</li></ol></div>' + caixaDoc(S.docUrl, false)
+        '<li>Para mudar o texto, use o botão <b>Abrir o documento para editar</b>, no fim da matéria, e escreva direto no Google Docs.</li>' +
+        '<li>Depois, toque em <b>✅ Aprovado</b> ou <b>✏️ Ajustar</b>, logo abaixo do botão.</li></ol></div>'
       : '<div class="ed-grade ed-pilha site-guia"><div class="ed-rot">Como avaliar a matéria</div>' +
         '<ol class="passos"><li>Leia a matéria inteira, como vai aparecer no site.</li>' +
         '<li>Quer mudar algo? <b>Toque na frase</b> (ou selecione as palavras) e escreva o que mudar.</li>' +
@@ -4895,7 +4895,7 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
     if (S.docUrl && !modoDoc) h += '<div class="site-doc"><span>Você pode acessar o arquivo em Docs por aqui:</span><a href="' + esc(S.docUrl) + '" target="_blank" rel="noopener">📄 Abrir o texto no Google Docs</a></div>';
     h += '<div class="site-prox">Próxima ›</div></article></div></div>';
     if (it) {
-      h += '<div class="dec-site dec-final" id="it-' + esc(it.chave) + '">' +
+      h += '<div class="dec-site dec-final" id="it-' + esc(it.chave) + '">' + (modoDoc ? caixaDoc(S.docUrl, true) : '') +
         '<div class="dec-rot"><span class="ed-rot">Sua avaliação da matéria</span>' + selos(it) + '</div>' +
         (modoDoc
           ? '<p class="site-final-dica">Está tudo certo? Toque em <b>✅ Aprovado</b>. Mudou algo no documento ou quer trocar uma foto? Toque em <b>✏️ Ajustar</b>.</p>'
