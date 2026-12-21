@@ -16,7 +16,7 @@
  */
 
 // Nomes das abas
-const VERSAO_SISTEMA = '100'; // preenchida ao montar o arquivo único
+const VERSAO_SISTEMA = '101'; // preenchida ao montar o arquivo único
 const ABA_PROJETOS = 'Projetos';
 const ABA_RESPOSTAS = 'Respostas';
 const ABA_COMO_USAR = 'Como usar';
@@ -5569,9 +5569,17 @@ h1 .cli { display: block; font: inherit; letter-spacing: inherit; margin: 0; }
     document.querySelectorAll('.midia[data-img="' + idx + '"]').forEach(function (m) {
       var img = m.querySelector('img');
       if (!img || img.src === prontas[idx]) return;
-      img.onload = function () { img.classList.add('ok'); m.classList.add('carregada'); };
+      img.onload = function () { img.classList.add('ok'); m.classList.add('carregada'); proporcaoPost(m, img); };
       img.src = prontas[idx];
     });
+  }
+  // Post do Instagram (feed/carrossel): a moldura segue a proporção da 1ª imagem, como no app
+  // (de 4:5 em pé até 1,91:1 deitada). Só corta o que o próprio Instagram cortaria.
+  function proporcaoPost(m, img) {
+    var sl = m.closest('.ig-slide'), cx = sl && sl.parentNode;
+    if (!cx || !cx.classList.contains('ig-midia') || cx.firstElementChild !== sl || !img.naturalWidth) return;
+    var r = Math.max(0.8, Math.min(1.91, img.naturalWidth / img.naturalHeight));
+    cx.style.aspectRatio = r.toFixed(4);
   }
   function falhou(idx, msg) {
     pedidas[idx] = false;
