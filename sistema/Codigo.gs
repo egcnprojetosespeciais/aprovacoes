@@ -16,7 +16,7 @@
  */
 
 // Nomes das abas
-const VERSAO_SISTEMA = '101'; // preenchida ao montar o arquivo único
+const VERSAO_SISTEMA = '102'; // preenchida ao montar o arquivo único
 const ABA_PROJETOS = 'Projetos';
 const ABA_RESPOSTAS = 'Respostas';
 const ABA_COMO_USAR = 'Como usar';
@@ -686,7 +686,20 @@ function preencherEmail_(sh, row, m) {
   const achado = lista.find((l) => semAcento_(String(l[0]).trim()) === nome);
   if (!achado || !String(achado[1]).trim()) return;
   const cel = sh.getRange(row, m['E-mail do responsável']);
-  if (String(cel.getValue()).trim() !== String(achado[1]).trim()) cel.setValue(String(achado[1]).trim());
+  const novo = emailsComResponsavel_(cel.getValue(), String(achado[1]).trim());
+  if (String(cel.getValue()).trim() !== novo) cel.setValue(novo);
+}
+
+/**
+ * A célula pode ter vários e-mails: o primeiro é o do responsável, os outros são cópias.
+ * Se o e-mail do responsável já está na célula, não mexe. Senão, troca só o primeiro (o do
+ * responsável anterior) e mantém as cópias.
+ */
+function emailsComResponsavel_(atual, doResp) {
+  const lista = String(atual || '').split(/[\s,;]+/).map((x) => x.trim()).filter((x) => x.indexOf('@') > 0);
+  if (lista.some((x) => x.toLowerCase() === doResp.toLowerCase())) return String(atual).trim();
+  const copias = lista.slice(1).filter((x, i, a) => a.indexOf(x) === i);
+  return [doResp].concat(copias).join(', ');
 }
 
 /** Preenche o Perfil Instagram de todas as linhas de uma vez (rápido). */
@@ -725,7 +738,9 @@ function preencherEmailsEmBloco_(sh) {
   let mudou = false;
   emails.forEach((l, i) => {
     const e = mapa[semAcento_(String(nomes[i][0] || '').trim())];
-    if (e && String(l[0]).trim() !== e) { l[0] = e; mudou = true; }
+    if (!e) return;
+    const novo = emailsComResponsavel_(l[0], e);
+    if (String(l[0]).trim() !== novo) { l[0] = novo; mudou = true; }
   });
   if (mudou) faixa.setValues(emails);
 }
@@ -1481,7 +1496,7 @@ function montarAbaComoUsar_(ss) {
     ['', ''],
     ['Passo a passo', 'secao'],
     ['1. Organize a pasta do projeto no Drive (modelo abaixo).', 'texto'],
-    ['2. Na aba "Projetos", preencha uma linha (o Responsável é escolhido na lista e o e-mail aparece sozinho; para incluir alguém no time, use a aba "Equipe"): Cliente (escreva o @ do Instagram da marca, ex.: @sculptrabrasil — ele aparece em "Parceria paga com" no feed, carrossel, stories e reels), Ação, Revista, Collab (marque se o post for collab), Responsável, e-mail, prazo e versão. "Perfil Instagram" é opcional: vazio, o sistema usa o @ da revista (ex.: @voguebrasil). Cole o link da pasta em "Link da pasta".', 'texto'],
+    ['2. Na aba "Projetos", preencha uma linha (o Responsável é escolhido na lista e o e-mail aparece sozinho; para incluir alguém no time, use a aba "Equipe". Para mandar cópia das respostas para outras pessoas, escreva os e-mails delas depois do e-mail do responsável, separados por vírgula): Cliente (escreva o @ do Instagram da marca, ex.: @sculptrabrasil — ele aparece em "Parceria paga com" no feed, carrossel, stories e reels), Ação, Revista, Collab (marque se o post for collab), Responsável, e-mail, prazo e versão. "Perfil Instagram" é opcional: vazio, o sistema usa o @ da revista (ex.: @voguebrasil). Cole o link da pasta em "Link da pasta".', 'texto'],
     ['3. O link de aprovação aparece sozinho em alguns segundos. Se não aparecer: clique na linha e use Aprovações → Gerar link desta linha.', 'texto'],
     ['4. Confira o resultado: ao gerar o link aparece uma janela ("OK – 3 peças, 14 telas" = tudo certo; se tiver aviso, ele diz o que corrigir). O mesmo texto fica guardado na célula de Status (passe o mouse). Depois use Aprovações → Abrir prévia.', 'texto'],
     ['5. Use Aprovações → Copiar mensagem para o cliente e envie pelo WhatsApp ou e-mail. A mensagem já usa o "Link curto" (ex.: tinyurl.com/vogue-huawei-v1), que leva para a mesma página do "Link de aprovação".', 'texto'],
@@ -3306,8 +3321,10 @@ function montarResumo_(ctx, est, estado, nome) {
 }
 
 function enviarEmail_(ctx, resumo, status, envio) {
-  const para = ctx.email;
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(para)) return;
+  // Aceita vários e-mails na mesma célula, separados por vírgula, ponto e vírgula, espaço ou quebra de linha
+  const lista = String(ctx.email || '').split(/[\s,;]+/).map((x) => x.trim()).filter((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+  const para = lista.filter((x, i) => lista.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i).join(',');
+  if (!para) return;
   const url = planilha_().getUrl();
   const assunto = '[Aprovação] ' + [ctx.cliente, ctx.acao].filter(String).join(' – ') + (ctx.versao ? ' (' + ctx.versao + ')' : '') + ': ' + status + ((envio.faltando || []).length ? ' (resposta parcial)' : '');
   const doc = envio.docUrl;
